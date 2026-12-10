@@ -1,0 +1,70 @@
+{
+  "n_rows": 2603,
+  "exact_duplicate_cross_fold": 0,
+  "same_base_set_cross_fold": 25,
+  "subset_relations_cross_fold": 525,
+  "near_identical_pairs_cross_fold_L1_lt_0.02": 6,
+  "examples": [
+    {
+      "comp_a": "B0.0100|Si0.9900",
+      "fold_a": 2,
+      "comp_b": "P0.0016|Si0.9984",
+      "fold_b": 1,
+      "L1": 0.02
+    },
+    {
+      "comp_a": "Bi0.3333|Co0.3133|Pd0.0200|Zr0.3333",
+      "fold_a": 3,
+      "comp_b": "Bi0.3333|Co0.3333|Zr0.3333",
+      "fold_b": 4,
+      "L1": 0.02
+    },
+    {
+      "comp_a": "Bi0.3333|Co0.3233|Pd0.0100|Zr0.3333",
+      "fold_a": 3,
+      "comp_b": "Bi0.3333|Co0.3333|Zr0.3333",
+      "fold_b": 4,
+      "L1": 0.01
+    },
+    {
+      "comp_a": "Bi0.3333|Co0.3333|Zr0.3333",
+      "fold_a": 4,
+      "comp_b": "Bi0.3333|Co0.3133|Pd0.0200|Zr0.3333",
+      "fold_b": 3,
+      "L1": 0.02
+    },
+    {
+      "comp_a": "P0.0016|Si0.9984",
+      "fold_a": 1,
+      "comp_b": "B0.0100|Si0.9900",
+      "fold_b": 2,
+      "L1": 0.02
+    }
+  ],
+  "family_purity": {
+    "0": {
+      "rows": 442,
+      "families": 13
+    },
+    "1": {
+      "rows": 442,
+      "families": 14
+    },
+    "2": {
+      "rows": 442,
+      "families": 18
+    },
+    "3": {
+      "rows": 442,
+      "families": 18
+    },
+    "4": {
+      "rows": 441,
+      "families": 17
+    },
+    "99": {
+      "rows": 394,
+      "families": 3
+    }
+  }
+}

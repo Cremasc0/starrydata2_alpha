@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# Virtual environments (rebuild from the README; ~1.5 GB)
+.venv/
+.venv_sr/
+venv/
+env/
+
+# PySR / Julia scratch
+outputs/
+*.bkup
+*.pkl
+.julia/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local scratch
+*.log
+tmp/

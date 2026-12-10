@@ -1,0 +1,18 @@
+{
+  "status": "GREEN_LIGHT_FOR_HOLDOUT",
+  "checks": {
+    "n_unique_compositions": 2603,
+    "n_families": 80,
+    "data_count_pass": true,
+    "y_randomization_R2": -0.0532670363915122,
+    "leakage_pass": true,
+    "lgb_gain_pct_track_A": 19.907677871613195,
+    "lgb_gain_pct_track_B": 25.080800170229157,
+    "signal_pass": true
+  },
+  "tracks_to_run": [
+    "A",
+    "B"
+  ],
+  "timestamp": "2026-12-11T00:29:41"
+}
