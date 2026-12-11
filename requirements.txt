@@ -1,0 +1,10 @@
+# Core analysis environment (.venv) - verified installed versions
+numpy==2.4.6
+pandas==3.1.2
+pyarrow==26.0.1
+scipy==1.17.1
+scikit-learn==1.9.1
+lightgbm==4.7.0
+pymatgen==2026.10.24
+sympy==1.14.0
+matplotlib==3.11.2

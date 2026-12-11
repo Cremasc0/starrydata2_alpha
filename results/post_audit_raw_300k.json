@@ -339,11 +339,11 @@
       "gain_pct_vs_train_mean": 10.441907086372636
     },
     "lightgbm_raw_anchor": {
-      "MAE": 0.23301792331935564,
-      "RMSE": 0.3073083103737161,
-      "R2": 0.2221348963930948,
+      "MAE": 0.2222412323522509,
+      "RMSE": 0.2843175919724381,
+      "R2": 0.33417033043912914,
       "n": 394,
-      "gain_pct_vs_train_mean": 17.39155888153548
+      "gain_pct_vs_train_mean": 21.212061736107145
     },
     "archived_reference": {
       "symbolic_gain_pct": 9.494962498281676,
@@ -353,7 +353,7 @@
     },
     "delta_vs_archived": {
       "symbolic_gain_pct_points": 0.9469445880909593,
-      "lightgbm_gain_pct_points": -5.710136086438702
+      "lightgbm_gain_pct_points": -1.8896332318670375
     },
     "matched_subset_comparison": {
       "note": "Same 293 holdout rows (those with a raw 290-315 K anchor): archived models vs raw-anchor models. Post hoc only.",
@@ -550,7 +550,9 @@
       "Lattice contribution": 25,
       "Lattice+bipolar thermal conductivity": 0
     },
-    "papers_reporting_lorenz_or_electronic": 347,
+    "companion_lorenz_or_electronic_curve_rows": 347,
+    "n_sids_reporting_lorenz_or_electronic": 65,
+    "n_curves_from_sids_reporting_lorenz_or_electronic": 262,
     "fields_with_no_explicit_provenance_flag": true,
     "interpretation": "Starrydata2 stores NO explicit flag distinguishing a directly measured lattice thermal conductivity from a Wiedemann-Franz subtraction. The snapshot only carries the property label, units, free-text comments and the per-sample sample_info JSON (method/free-text metadata). A paper that reports 'Lattice thermal conductivity' may therefore have obtained it by subtraction, and the provenance is only recoverable by reading the source publication. This is a data-provenance limitation of the target itself, not of the pipeline."
   }

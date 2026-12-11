@@ -78,6 +78,20 @@ def parse_canonical(cid: str) -> dict:
     return out
 
 
+def _weighted_mean(c: np.ndarray, vals: np.ndarray) -> float:
+    """Composition-weighted mean, renormalizing over finite element values."""
+    m = np.isfinite(vals)
+    if not m.any():
+        return np.nan
+    if m.all():
+        return float(np.sum(c * vals))
+    w = c[m]
+    wtot = float(w.sum())
+    if wtot <= 0.0:
+        return np.nan
+    return float(np.sum(w * vals[m]) / wtot)
+
+
 def build_features(df: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for cid, k300, ncurves in zip(df["canonical_id"].values,
@@ -97,22 +111,25 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
         pv = np.array([p["pval"] for p in props])
 
         mean_mass = float(np.dot(c, mass))
-        mean_r = np.nan if np.all(np.isnan(rad)) else float(np.nansum(c * rad))
+        mean_r = _weighted_mean(c, rad)
+        mean_chi = _weighted_mean(c, chi)
+        dr2 = (_weighted_mean(c, (1.0 - rad / mean_r) ** 2)
+               if np.isfinite(mean_r) and mean_r > 0 else np.nan)
+        dchi2 = (_weighted_mean(c, (chi - mean_chi) ** 2)
+                 if np.isfinite(mean_chi) else np.nan)
 
         feats = {
             "mean_mass": mean_mass,
             "gamma_mass": float(np.sum(c * (1.0 - mass / mean_mass) ** 2)),
-            "delta_r": (np.nan if not np.isfinite(mean_r) or mean_r <= 0 else
-                        float(np.sqrt(np.nansum(c * (1.0 - rad / mean_r) ** 2)))),
-            "mean_chi": float(np.nansum(c * chi)),
-            "delta_chi": float(np.sqrt(np.nansum(c * (chi - np.nansum(c * chi)) ** 2))),
+            "delta_r": (np.nan if not np.isfinite(dr2) else float(np.sqrt(dr2))),
+            "mean_chi": mean_chi,
+            "delta_chi": (np.nan if not np.isfinite(dchi2) else float(np.sqrt(dchi2))),
             "VEC": float(np.dot(c, nv)),
             "p_val_frac": (0.0 if np.dot(c, nv) == 0 else
                            float(np.dot(c, pv) / np.dot(c, nv))),
             "S_mix_R": float(-np.sum(c[c > 0] * np.log(c[c > 0]))),
             "n_elements": float(len(els)),
-            "T_melt_mix": (np.nan if np.all(np.isnan(melt)) else
-                           float(np.nansum(c * melt))),
+            "T_melt_mix": _weighted_mean(c, melt),
             "mass_density_proxy": (np.nan if not np.isfinite(mean_r) or mean_r <= 0
                                    else float(mean_mass / (mean_r ** 3))),
             "log10_kappa_300K": (np.nan if k300 is None or not np.isfinite(k300)

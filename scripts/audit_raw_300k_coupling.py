@@ -461,10 +461,18 @@ def main():
     pred_sym = np.where(mh, p_raw, p_fb)
     pred_sym = np.nan_to_num(pred_sym, nan=float(np.median(yd)))
 
-    # LightGBM trained on dev with the RAW anchor, scored on the archived holdout
+    # LightGBM trained on dev with the RAW anchor, with Track A fallback where
+    # the raw anchor is missing (so missing-anchor rows do not route blindly
+    # through trees trained on 0 NaNs).
     g = lgb.LGBMRegressor(**LGB_PARAMS)
     g.fit(V_raw[cols_ols].to_numpy(float), yA)
-    pred_lgb = g.predict(Vh_raw[cols_ols].to_numpy(float))
+    g_fb = lgb.LGBMRegressor(**LGB_PARAMS)
+    g_fb.fit(Vd[COLS_A].to_numpy(float), yd)
+    pred_lgb = np.where(
+        mh,
+        g.predict(Vh_raw[cols_ols].to_numpy(float)),
+        g_fb.predict(Vh[COLS_A].to_numpy(float)),
+    )
 
     base = float(np.abs(yh - yd.mean()).mean())
     ph = {"note": "POST HOC on the archived (spent) holdout - not a fresh blind score. "

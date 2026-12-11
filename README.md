@@ -121,7 +121,10 @@ Splits are `GroupKFold(5)` by chemical family, frozen in `data/splits.json`.
 
 ## Scoreboard — dev CV vs blind holdout
 
-Dev column is out-of-group on the 2,124-anchor subset; holdout column is the 394 blind rows.
+Dev column is out-of-group on the 2,124-anchor subset (9 `COLS_B` features for Ridge and
+LightGBM); holdout column is the 394 blind rows (where `unseal_holdout.py` fit Ridge and
+LightGBM on all 2,209 dev rows using only PySR's 4 selected features `Tm_kK`, `dchi`,
+`gamma_M`, `log10_k300`).
 
 | Model | Dev MAE | Dev gain | **Holdout MAE** | **Holdout gain** | Holdout R² |
 |---|---|---|---|---|---|
@@ -197,9 +200,11 @@ same rows, decomposed by a control (same 1,554 training rows, OLS anchor) into *
 from the anchor definition and **0.0049** from the smaller training set.
 
 Post-hoc holdout scoring (explicitly **not blind**, no model re-selected): with the raw
-anchor the frozen formula moves from the archived +9.5 % to **+10.4 %** (+0.95 pts); the
-LightGBM moves to +17.4 % (−5.7 pts), which the control above attributes mostly to anchor
-coverage and training-set size rather than to a physical failure.
+anchor and a Track A fallback on the 101 missing-anchor holdout rows, the frozen formula
+moves from the archived +9.5 % to **+10.4 %** (+0.95 pts) and LightGBM moves from +23.1 %
+to **+21.2 %** (−1.89 pts, MAE 0.2222; vs +17.4 % / −5.71 pts without the Track A
+fallback), reflecting anchor coverage and smaller training-set size rather than a physical
+failure.
 
 ### 2. Is the discovered structure stable across PySR seeds?
 
@@ -243,7 +248,7 @@ per-sample method JSON). Across the 3,380 audited curves (775 papers):
 | explicit "Wiedemann"/"Franz" mention | **20 curves** | `sample_info.ThermalMeasurement.comment` free text |
 | "estimated / assumed / calculated" | 76 curves | same free-text field |
 | numeric Lorenz number (`L = …`) | 0 | — |
-| papers also reporting `Electronic thermal conductivity` | **347 curves** | companion curves |
+| papers also reporting `Electronic thermal conductivity` | **65 papers (262 audited curves; 347 companion curves)** | companion curves |
 | `DataType` flag | Experiment 2,709 · Reference 35 · empty 7 · unknown 1 | `sample_info.DataType` |
 
 Example of the free text found: *"κ = Cp·λ·ρ; κe via Wiedemann–Franz (L = (1.5 + e^(−|…)"*.
@@ -251,7 +256,8 @@ Example of the free text found: *"κ = Cp·λ·ρ; κe via Wiedemann–Franz (L 
 **Conclusion:** the snapshot distinguishes *datatype* (experiment vs reference) and records
 the thermal-measurement technique, but it does **not** record whether a "Lattice thermal
 conductivity" curve was directly measured or obtained by subtracting an electronic
-contribution. At least **347 of 3,380 curves** come from papers that had an
+contribution. At least **262 of 3,380 audited curves** (across **65 of 775 papers**, which
+report 347 companion electronic-thermal-conductivity curves) come from papers that had an
 electronic-thermal-conductivity curve available to subtract, so an unknown fraction of the
 target is a derived quantity. This is a provenance limitation of the source data — not
 recoverable without reading the 775 source papers — and it bounds how far the exponent can
@@ -259,11 +265,23 @@ be read as a pure phonon-anharmonicity observable.
 
 ### 4. Known limitations of the published protocol
 
-* **Staged dev iteration (3A → 3B).** The upgrade changed input normalisation (raw → O(1)
-  dimensionless), added `exp`, set `parsimony=0.002` and raised `maxsize` 12 → 14, then
-  selected the ≤12-op form. Because that selection happened on the same 5 folds that are
-  reported, **dev CV gains are mildly optimistic**. The 15 % signal bar itself was
-  pre-registered before Phase 0 and was never moved.
+* **Staged dev iteration (3A → 3B) & in-sample PySR structure discovery.** The upgrade
+  changed input normalisation (raw → O(1) dimensionless), added `exp`, set
+  `parsimony=0.002` and raised `maxsize` 12 → 14, then selected the ≤12-op form on the
+  5 dev folds. Moreover, `src/run_pysr_alpha.py` and `scripts/audit_pysr_multiseed.py`
+  searched symbolic structures on the full dev set and refitted only the *free constants*
+  inside each fold (not full nested CV), so **dev CV gains are mildly optimistic**. The 15 %
+  signal bar itself was pre-registered before Phase 0 and was never moved.
+* **Dev vs. holdout baseline asymmetry.** Dev CV benchmarks (`scripts/_bench_subset.py`)
+  trained Ridge and LightGBM on all 9 `COLS_B` features over the 2,124-anchor subset, whereas
+  `scripts/unseal_holdout.py` trained them on all 2,209 dev rows using only PySR's 4
+  selected features (`Tm_kK`, `dchi`, `gamma_M`, `log10_k300`). Even with 4 features,
+  LightGBM reached +23.1 % on the holdout.
+* **Chemical-family boundary overlap.** Because `family_of()` thresholds at 5 at.% and
+  union-find used strict `L1 < 0.02`, the holdout families are not completely isolated
+  chemically: `dev` contains 82 `{Sn, Te}` rows and 80 `{Pb, Te}` rows (including
+  `Mn-Sn-Te`, `Sb-Sn-Te`, `Pb-Se-Te`, `Bi-O-Se`, and `Te*`), with 5 % of holdout rows
+  within compositional `L1 <= 0.04` (min `L1 = 0.0200`) of a dev row.
 * **Target selection bias** — only clean 300–700 K power laws enter (see the scope block).
 * **Small holdout cluster count** — n = 3 families, Sn-Te = 47 %: the family gap is
   directional, not calibrated.
@@ -326,8 +344,9 @@ leaks, a bit-identical numeric fingerprint for `results/holdout_report.json`, an
 `|Δ| = 0.0e+00` figure replay.
 
 Two virtualenvs, both capped at 6 threads by the scripts themselves: `.venv`
-(pymatgen, LightGBM, scikit-learn) and `.venv_sr` (PySR 2.7.3 + Julia, run with
-`parallelism="multithreading"`, `procs=0`, 1,200 s cap per track).
+(`requirements.txt`: pymatgen, LightGBM, scikit-learn, ...) and `.venv_sr`
+(`requirements-sr.txt`: PySR 2.7.3 + Julia, run with `parallelism="multithreading"`,
+`procs=0`, 1,200 s cap per track).
 
 ## Scope and honesty notes
 
@@ -342,6 +361,12 @@ Two virtualenvs, both capped at 6 threads by the scripts themselves: `.venv`
 * The exponents come from OLS fits over 300–700 K only; materials whose power law is not
   clean in that window were discarded, which biases the corpus toward well-behaved
   samples.
+* `scripts/prepare_starrydata_alpha.py` and `src/features_alpha.py` include post-audit
+  hardening fixes for future snapshots (Celsius offset mask, inclusive `L1 <= 0.02`
+  family merging, and NaN-safe element-weight renormalization), while the archived
+  `data/*.parquet` and `data/splits.json` remain frozen from the original one-shot run
+  (all 2,603 archived rows have finite elemental properties, and `make_figures.py`
+  replays the frozen holdout report to `|Δ| = 0.0e+00`).
 
 ## Data licence & attribution
 

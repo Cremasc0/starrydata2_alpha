@@ -231,6 +231,11 @@ def main():
         "Lattice+bipolar thermal conductivity": int((companion == "Lattice+bipolar thermal conductivity").sum()),
     }
 
+    elec_props = ["Lorenz number", "Lorenz values",
+                  "Electronic thermal conductivity", "Electronic contribution"]
+    elec_mask = per_sid["prop_y"].astype("string").fillna("").str.strip().isin(elec_props)
+    elec_sids = set(per_sid.loc[elec_mask, "SID"].unique())
+
     audit = {
         "question": "Does the snapshot record whether 'Lattice thermal conductivity' "
                     "is directly measured or Wiedemann-Franz subtracted?",
@@ -251,10 +256,10 @@ def main():
         "datatype_flag": dict(datatype.most_common(8)),
         "thermal_measurement_flag": dict(thermal_method.most_common(8)),
         "companion_properties_for_same_papers": comp_counts,
-        "papers_reporting_lorenz_or_electronic": int(
-            (per_sid["prop_y"].astype("string").fillna("").str.strip()
-             .isin(["Lorenz number", "Lorenz values", "Electronic thermal conductivity",
-                    "Electronic contribution"])).sum()),
+        "companion_lorenz_or_electronic_curve_rows": int(elec_mask.sum()),
+        "n_sids_reporting_lorenz_or_electronic": int(len(elec_sids)),
+        "n_curves_from_sids_reporting_lorenz_or_electronic": int(
+            sel["SID"].isin(elec_sids).sum()),
         "fields_with_no_explicit_provenance_flag": True,
         "interpretation": (
             "Starrydata2 stores NO explicit flag distinguishing a directly measured "
@@ -275,7 +280,9 @@ def main():
 
     print(json.dumps({k: audit[k] for k in
                       ["n_curves_audited", "n_sids", "lorenz_numeric_mentions",
-                       "papers_reporting_lorenz_or_electronic"]}, indent=1))
+                       "companion_lorenz_or_electronic_curve_rows",
+                       "n_sids_reporting_lorenz_or_electronic",
+                       "n_curves_from_sids_reporting_lorenz_or_electronic"]}, indent=1))
     for k, v in audit["keyword_hits"].items():
         print(f"  {k:22s} rows={v['n_rows']:5d}  fields={v['by_field']}")
     print("sample_info top keys:", list(audit["sample_info_top_keys"])[:12])

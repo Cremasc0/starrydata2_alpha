@@ -7,9 +7,10 @@ re-tunes or re-selects anything.
 > **Replay disclosure.** The unseal run stored aggregate metrics only. To break the
 > scores down per family and per row, `scripts/make_figures.py` re-instantiates the
 > Track B law from its frozen constants and re-runs Ridge / LightGBM with *exactly*
-> the hyper-parameters, seed and feature matrix used at unseal time. The replay is
-> asserted against the stored report before use and matches to **|Δ| = 0.0e+00**
-> on MAE for all three. No model selection follows from it.
+> the hyper-parameters, seed and feature matrix (`sel["features"]` — the 4 PySR-selected
+> features, fit on all 2,209 dev rows, vs. all 9 `COLS_B` features on 2,124 rows in Dev CV)
+> used at unseal time. The replay is asserted against the stored report before use and
+> matches to **|Δ| = 0.0e+00** on MAE for all three. No model selection follows from it.
 
 ---
 
@@ -103,14 +104,22 @@ squashes even a 2× conductivity difference into 1.16×. The law was calibrated 
 place the *mean level* of the 80 training families; it has no mechanism to learn a
 new family's intercept.
 
-**4. LightGBM paid the same compression but not the same bias.**
+**4. LightGBM paid the same compression but not the same bias — aided by dev telluride neighbors.**
 It compresses to 48 % of the actual spread — nearly identical to SR's 45 % — but it
 maps composition to level far more flexibly, so its collapsed band lands in the
-right place for the family that dominates the holdout.
+right place for the family that dominates the holdout. Notably, because `family_of()`
+thresholds at 5 at.% and union-find used strict `L1 < 0.02`, `dev` still contains
+82 `{Sn, Te}` rows and 80 `{Pb, Te}` rows (such as `Mn-Sn-Te` at ᾱ = 0.768, `Sb-Sn-Te`
+at ᾱ = 0.779, `Pb-Se-Te` at ᾱ = 0.925, `Bi-O-Se` at ᾱ = 0.778, and `Te*`), with 5 % of
+holdout rows sitting within compositional `L1 <= 0.04` (min `L1 = 0.0200`) of a dev row.
+Tree splits can use those dev neighbors to localize `Sn-Te`, whereas the 3-constant
+symbolic curve cannot adjust per-family intercepts.
 
-**5. What was *not* the cause.** Not leakage (y-randomisation R² ≈ −0.05, family
-splits audited), not the fallback (12 rows, +0.01 MAE), not overflow (no `inf`/`NaN`),
-and not a lucky dev split (the dev folds were grouped by family too).
+**5. What was *not* the cause.** Not target leakage (y-randomisation R² ≈ −0.05), not
+the fallback (12 rows, +0.01 MAE), not overflow (no `inf`/`NaN`), and not a lucky dev
+split (the dev folds were grouped by family too — though PySR structure discovery ran on
+all 5 dev folds combined before refitting constants per fold, making dev OOF gains mildly
+optimistic).
 
 ## 6. What survives the holdout
 
@@ -177,6 +186,9 @@ is marginally *better*. The Sn-Te level error (+0.178) and the 45 % variance com
 are therefore properties of the law itself, not of the 300 K definition. LightGBM, by
 contrast, loses 0.0142 MAE on those rows, split by a same-rows control into 0.0093 (anchor
 definition) and 0.0049 (smaller training set) — it was leaning harder on the OLS value.
+With a Track A fallback on the 101 uncovered holdout rows, post-hoc `lightgbm_raw_anchor`
+holds +21.2 % (MAE 0.2222, −1.89 pts vs archived; vs +17.4 % / −5.71 pts without the
+fallback).
 
 ## B. Is the discovered structure stable across seeds?
 

@@ -1,0 +1,3 @@
+# Symbolic-regression environment (.venv_sr; requires Julia runtime)
+-r requirements.txt
+pysr==2.7.3

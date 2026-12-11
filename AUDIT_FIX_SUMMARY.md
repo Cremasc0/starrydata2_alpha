@@ -45,9 +45,11 @@ The frozen symbolic formula was also re-fitted (constants only) inside the 5 dev
 the raw anchor: Check A MAE 0.2279 (gain +19.14 %, vs 0.2264 / +19.70 % with frozen
 constants), Check B MAE 0.2347 (+18.33 % vs 0.2322 / +19.23 %).
 
-Post-hoc holdout scoring (explicitly not blind, no re-selection): raw anchor moves the
-frozen formula from +9.5 % to **+10.4 %** (+0.95 pts) and LightGBM from +23.1 % to
-+17.4 % (−5.71 pts), the latter dominated by anchor coverage rather than physics.
+Post-hoc holdout scoring (explicitly not blind, no re-selection): raw anchor with a Track A
+fallback on the 101 uncovered holdout rows moves the frozen formula from +9.5 % to
+**+10.4 %** (+0.95 pts) and LightGBM from +23.1 % to **+21.2 %** (−1.89 pts, MAE 0.2222;
+without the Track A fallback, routing 101 uncovered rows through trees trained on 0 `NaN`s
+previously gave +17.4 % / −5.71 pts).
 
 ## 2. PySR stability: performance is stable, the equation is not
 
@@ -82,13 +84,14 @@ Audited all metadata / comment / method / property columns for the 3,380 filtere
 | explicit "Wiedemann" / "Franz" | 20 curves | `sample_info.ThermalMeasurement.comment` |
 | "estimated / assumed / calculated" | 76 curves | same free-text field |
 | numeric Lorenz number (`L = …`) | 0 | — |
-| papers also reporting `Electronic thermal conductivity` | 347 curves | companion curves |
+| papers also reporting `Electronic thermal conductivity` | 65 papers (262 audited curves; 347 companion curves) | companion curves |
 | `DataType` | Experiment 2,709 · Reference 35 · empty 7 · unknown 1 | `sample_info.DataType` |
 
 **Finding:** Starrydata2 stores no field distinguishing a directly measured lattice
 thermal conductivity from a Wiedemann–Franz subtraction. The technique is only recoverable
 from free text — e.g. *"κ = Cp·λ·ρ; κe via Wiedemann–Franz (L = (1.5 + e^(−|…)"* — and at
-least **347 / 3,380 curves** come from papers that had an electronic contribution available
+least **262 / 3,380 audited curves** (across **65 / 775 papers**, reporting 347 companion
+electronic-conductivity curves) come from papers that had an electronic contribution available
 to subtract. This is a provenance limitation of the source data, disclosed in the README
 and POSTMORTEM; it cannot be resolved without reading the 775 source papers.
 

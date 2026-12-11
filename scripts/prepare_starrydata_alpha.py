@@ -105,7 +105,7 @@ celsius = ux.isin(["°C", "C", "degC", "\u00b0C", "oC"])
 df_rep["drops"]["unit_x_unrecognised"] = int((~kelvin & ~celsius).sum())
 lat = lat[kelvin | celsius].copy()
 ux = ux[kelvin | celsius]
-lat["x_offset"] = np.where(ux.values, 0.0, 273.15)
+lat["x_offset"] = np.where(kelvin[kelvin | celsius].values, 0.0, 273.15)
 
 # ----------------------------------------------------------------------------
 # 3. parse x / y JSON-ish arrays and run the high-T power-law fit
@@ -313,8 +313,10 @@ agg["alloy_family"] = agg.apply(family_merged, axis=1)
 
 # ---------------------------------------------------------------------------
 # 5b. union-find merge of near-identical compositions across families.
-#     Any two compositions whose atomic-fraction vectors differ by L1 < 0.02
+#     Any two compositions whose atomic-fraction vectors differ by L1 <= 0.02
 #     are doping variants of the same base system and MUST share a fold.
+#     Note: exact 1 at.% substitutions sit at L1 = 0.0200, so <= avoids
+#     splitting them across the 5 at.% family_of() cutoff.
 # ---------------------------------------------------------------------------
 universe = sorted({el for fr in agg["frac"] for el in fr})
 V = np.zeros((len(agg), len(universe)))
@@ -342,7 +344,7 @@ L1_MERGE = 0.02
 n_union = 0
 for i in range(len(agg)):
     d = np.abs(V - V[i]).sum(axis=1)
-    close = np.where(d < L1_MERGE)[0]
+    close = np.where(d <= L1_MERGE)[0]
     for j in close:
         if find(i) != find(j):
             union(int(i), int(j))
