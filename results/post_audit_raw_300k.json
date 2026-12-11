@@ -1,0 +1,557 @@
+{
+  "meta": {
+    "description": "Post-audit sensitivity: decoupling kappa_L(300 K) from the 300-700 K OLS fit. Dev-only CV + post-hoc archived-holdout scoring. NOT a fresh blind holdout.",
+    "anchor_window_K": [
+      290.0,
+      315.0
+    ],
+    "disjoint_target_window_K": [
+      350.0,
+      700.0
+    ],
+    "seed": 42
+  },
+  "raw_300k_extraction": {
+    "n_lattice_kappa_curves": 7002,
+    "n_curves_with_anchor_290_315": 4494,
+    "n_curves_with_disjoint_fit": 3371,
+    "n_unique_compositions_with_anchor": 3395,
+    "coverage_dev_pct": 70.34857401539159,
+    "coverage_holdout_pct": 74.36548223350253,
+    "n_dev_rows": 2209,
+    "n_dev_rows_covered": 1554,
+    "n_holdout_rows": 394,
+    "n_holdout_rows_covered": 293,
+    "ols_vs_raw": {
+      "pearson_r_log10": 0.9851815395438296,
+      "pearson_p": 0.0,
+      "spearman_rho": 0.9839933639935937,
+      "spearman_p": 0.0,
+      "MAE_log10_dex": 0.021723252536622262,
+      "median_abs_delta_pct": 2.471907936804346
+    },
+    "T_anchor_offset_stats": {
+      "median_abs_T_minus_300_K": 1.902499999999975,
+      "p95_abs_T_minus_300_K": 10.384955000000009
+    }
+  },
+  "check_A": {
+    "target": "alpha (original 300-700 K OLS fit)",
+    "n_rows": 1554,
+    "folds": 5,
+    "track_A": {
+      "train_mean": {
+        "MAE": 0.281871884895573,
+        "RMSE": 0.34843443752796777,
+        "R2": -0.031033024693946754,
+        "n": 1554,
+        "coverage": 1.0,
+        "gain_pct_vs_train_mean": 0.0
+      },
+      "ridge": {
+        "MAE": 0.24875687871962904,
+        "RMSE": 0.3147424536314179,
+        "R2": 0.15871899243676657,
+        "n": 1554,
+        "coverage": 1.0,
+        "gain_pct_vs_train_mean": 11.748247324564606
+      },
+      "lgb": {
+        "MAE": 0.23958313196666087,
+        "RMSE": 0.3118295601813668,
+        "R2": 0.17421878993645956,
+        "n": 1554,
+        "coverage": 1.0,
+        "gain_pct_vs_train_mean": 15.002827594734805
+      },
+      "_label": "Track A (composition only)",
+      "_cols": [
+        "Tm_kK",
+        "M_100",
+        "dr_10",
+        "dchi",
+        "VEC",
+        "p_frac",
+        "gamma_M",
+        "S_mix"
+      ]
+    },
+    "track_B_ols": {
+      "train_mean": {
+        "MAE": 0.281871884895573,
+        "RMSE": 0.34843443752796777,
+        "R2": -0.031033024693946754,
+        "n": 1554,
+        "coverage": 1.0,
+        "gain_pct_vs_train_mean": 0.0
+      },
+      "ridge": {
+        "MAE": 0.24196390751775196,
+        "RMSE": 0.30709792096166644,
+        "R2": 0.19908913560999675,
+        "n": 1554,
+        "coverage": 1.0,
+        "gain_pct_vs_train_mean": 14.158197222332422
+      },
+      "lgb": {
+        "MAE": 0.22081585366366255,
+        "RMSE": 0.29160089295839153,
+        "R2": 0.27788206514170066,
+        "n": 1554,
+        "coverage": 1.0,
+        "gain_pct_vs_train_mean": 21.660915651282608
+      },
+      "_label": "Track B (OLS-derived 300 K)",
+      "_cols": [
+        "Tm_kK",
+        "M_100",
+        "dr_10",
+        "dchi",
+        "VEC",
+        "p_frac",
+        "gamma_M",
+        "S_mix",
+        "log10_k300"
+      ]
+    },
+    "track_B_raw": {
+      "train_mean": {
+        "MAE": 0.281871884895573,
+        "RMSE": 0.34843443752796777,
+        "R2": -0.031033024693946754,
+        "n": 1554,
+        "coverage": 1.0,
+        "gain_pct_vs_train_mean": 0.0
+      },
+      "ridge": {
+        "MAE": 0.24207020043799066,
+        "RMSE": 0.3074729499578314,
+        "R2": 0.19713179119170543,
+        "n": 1554,
+        "coverage": 1.0,
+        "gain_pct_vs_train_mean": 14.120487565593129
+      },
+      "lgb": {
+        "MAE": 0.22533823990267188,
+        "RMSE": 0.2941997567659132,
+        "R2": 0.2649530988723463,
+        "n": 1554,
+        "coverage": 1.0,
+        "gain_pct_vs_train_mean": 20.056503689201055
+      },
+      "_label": "Track B (raw measured 290-315 K)",
+      "_cols": [
+        "Tm_kK",
+        "M_100",
+        "dr_10",
+        "dchi",
+        "VEC",
+        "p_frac",
+        "gamma_M",
+        "S_mix",
+        "log10_k300"
+      ]
+    },
+    "symbolic_on_raw": {
+      "frozen_constants": {
+        "MAE": 0.22635165508795557,
+        "RMSE": 0.29968347923518235,
+        "R2": 0.2372959781309827,
+        "n": 1554,
+        "coverage": 1.0,
+        "_label": "frozen Track B formula on raw 300 K",
+        "gain_pct_vs_train_mean": 19.69697326435604
+      },
+      "fold_refit_constants": {
+        "MAE": 0.22792392083833435,
+        "RMSE": 0.3010772225362881,
+        "R2": 0.23018523907971467,
+        "n": 1554,
+        "coverage": 1.0,
+        "_label": "frozen Track B formula on raw 300 K",
+        "gain_pct_vs_train_mean": 19.139178807146777
+      }
+    },
+    "lift_over_track_A": {
+      "ols_pct_points": 6.658088056547802,
+      "raw_pct_points": 5.053676094466249
+    }
+  },
+  "check_B": {
+    "target": "alpha refitted on the DISJOINT window 350-700 K (zero shared points with the 290-315 K anchor)",
+    "n_rows": 1444,
+    "folds": 5,
+    "target_stats": {
+      "mean": 0.8357806536848926,
+      "std": 0.3519325535045923,
+      "min": 0.057250633690474416,
+      "max": 2.1556234330959376
+    },
+    "corr_with_original_alpha": 0.981516065904454,
+    "track_A": {
+      "train_mean": {
+        "MAE": 0.28743044540272045,
+        "RMSE": 0.3567189879957754,
+        "R2": -0.027385834187600544,
+        "n": 1444,
+        "coverage": 1.0,
+        "gain_pct_vs_train_mean": 0.0
+      },
+      "ridge": {
+        "MAE": 0.2578783401510307,
+        "RMSE": 0.32396876192654295,
+        "R2": 0.15260208484655735,
+        "n": 1444,
+        "coverage": 1.0,
+        "gain_pct_vs_train_mean": 10.281480519672888
+      },
+      "lgb": {
+        "MAE": 0.24960779599767724,
+        "RMSE": 0.325751638367182,
+        "R2": 0.14324956005449474,
+        "n": 1444,
+        "coverage": 1.0,
+        "gain_pct_vs_train_mean": 13.158887657864383
+      },
+      "_label": "Track A (composition only)",
+      "_cols": [
+        "Tm_kK",
+        "M_100",
+        "dr_10",
+        "dchi",
+        "VEC",
+        "p_frac",
+        "gamma_M",
+        "S_mix"
+      ]
+    },
+    "track_B_ols": {
+      "train_mean": {
+        "MAE": 0.28743044540272045,
+        "RMSE": 0.3567189879957754,
+        "R2": -0.027385834187600544,
+        "n": 1444,
+        "coverage": 1.0,
+        "gain_pct_vs_train_mean": 0.0
+      },
+      "ridge": {
+        "MAE": 0.24935481889207653,
+        "RMSE": 0.3161387746277447,
+        "R2": 0.19306853579642125,
+        "n": 1444,
+        "coverage": 1.0,
+        "gain_pct_vs_train_mean": 13.246900987574902
+      },
+      "lgb": {
+        "MAE": 0.22722146184528172,
+        "RMSE": 0.29758970169134424,
+        "R2": 0.2849820988989862,
+        "n": 1444,
+        "coverage": 1.0,
+        "gain_pct_vs_train_mean": 20.947322916011757
+      },
+      "_label": "Track B (OLS-derived) ",
+      "_cols": [
+        "Tm_kK",
+        "M_100",
+        "dr_10",
+        "dchi",
+        "VEC",
+        "p_frac",
+        "gamma_M",
+        "S_mix",
+        "log10_k300"
+      ]
+    },
+    "track_B_raw": {
+      "train_mean": {
+        "MAE": 0.28743044540272045,
+        "RMSE": 0.3567189879957754,
+        "R2": -0.027385834187600544,
+        "n": 1444,
+        "coverage": 1.0,
+        "gain_pct_vs_train_mean": 0.0
+      },
+      "ridge": {
+        "MAE": 0.24983631804351114,
+        "RMSE": 0.31665974438357336,
+        "R2": 0.19040683591950702,
+        "n": 1444,
+        "coverage": 1.0,
+        "gain_pct_vs_train_mean": 13.079382494271252
+      },
+      "lgb": {
+        "MAE": 0.23112832794849755,
+        "RMSE": 0.30282563310961785,
+        "R2": 0.2596000402133045,
+        "n": 1444,
+        "coverage": 1.0,
+        "gain_pct_vs_train_mean": 19.58808412774008
+      },
+      "_label": "Track B (raw 290-315 K)",
+      "_cols": [
+        "Tm_kK",
+        "M_100",
+        "dr_10",
+        "dchi",
+        "VEC",
+        "p_frac",
+        "gamma_M",
+        "S_mix",
+        "log10_k300"
+      ]
+    },
+    "symbolic_on_raw": {
+      "frozen_constants": {
+        "MAE": 0.2321561700210344,
+        "RMSE": 0.3092520454477275,
+        "R2": 0.22784181323439479,
+        "n": 1444,
+        "coverage": 1.0,
+        "_label": "frozen Track B formula on raw 300 K",
+        "gain_pct_vs_train_mean": 19.230487328592126
+      },
+      "fold_refit_constants": {
+        "MAE": 0.23473883013429453,
+        "RMSE": 0.3107993808364522,
+        "R2": 0.22009553150816086,
+        "n": 1444,
+        "coverage": 1.0,
+        "_label": "frozen Track B formula on raw 300 K",
+        "gain_pct_vs_train_mean": 18.3319533860094
+      }
+    },
+    "lift_over_track_A": {
+      "ols_pct_points": 7.7884352581473735,
+      "raw_pct_points": 6.429196469875695
+    }
+  },
+  "post_hoc_holdout": {
+    "note": "POST HOC on the archived (spent) holdout - not a fresh blind score. Models trained on dev only, no selection on holdout.",
+    "n_rows": 394,
+    "n_rows_with_raw_anchor": 293,
+    "n_rows_from_track_A_fallback": 101,
+    "symbolic_raw_anchor": {
+      "MAE": 0.2526211673362617,
+      "RMSE": 0.3177051921242717,
+      "R2": 0.16861094306051827,
+      "n": 394,
+      "gain_pct_vs_train_mean": 10.441907086372636
+    },
+    "lightgbm_raw_anchor": {
+      "MAE": 0.23301792331935564,
+      "RMSE": 0.3073083103737161,
+      "R2": 0.2221348963930948,
+      "n": 394,
+      "gain_pct_vs_train_mean": 17.39155888153548
+    },
+    "archived_reference": {
+      "symbolic_gain_pct": 9.494962498281676,
+      "lightgbm_gain_pct": 23.101694967974183,
+      "symbolic_MAE": 0.2552922631519911,
+      "lightgbm_MAE": 0.2169110456841178
+    },
+    "delta_vs_archived": {
+      "symbolic_gain_pct_points": 0.9469445880909593,
+      "lightgbm_gain_pct_points": -5.710136086438702
+    },
+    "matched_subset_comparison": {
+      "note": "Same 293 holdout rows (those with a raw 290-315 K anchor): archived models vs raw-anchor models. Post hoc only.",
+      "n_rows": 293,
+      "archived_symbolic": {
+        "MAE": 0.2466924085798615,
+        "RMSE": 0.30312485500680236,
+        "R2": 0.19084731949043554,
+        "n": 293
+      },
+      "raw_anchor_symbolic": {
+        "MAE": 0.24622478753524618,
+        "RMSE": 0.30321059010367774,
+        "R2": 0.1903895372075306,
+        "n": 293
+      },
+      "archived_lightgbm": {
+        "MAE": 0.2021088867750824,
+        "RMSE": 0.2575513193116108,
+        "R2": 0.415862700508115,
+        "n": 293
+      },
+      "raw_anchor_lightgbm": {
+        "MAE": 0.21632435784594584,
+        "RMSE": 0.27530205266513036,
+        "R2": 0.3325691453128734,
+        "n": 293
+      },
+      "delta_MAE": {
+        "symbolic": -0.00046762104461531284,
+        "lightgbm": 0.014215471070863434,
+        "control_ols_vs_raw": 0.009297096662965715
+      },
+      "control_ols_anchor_same_training_rows": {
+        "MAE": 0.20702726118298012,
+        "RMSE": 0.2650055324131957,
+        "R2": 0.38156044073620643,
+        "n": 293
+      }
+    }
+  },
+  "verdict": {
+    "status": "PARTIAL_COUPLING_INFLATION",
+    "check_A_lift_ols_pct_points": 6.658088056547802,
+    "check_A_lift_raw_pct_points": 5.053676094466249,
+    "retained_fraction_of_lift": 0.75902812512314,
+    "check_B_lift_raw_pct_points": 6.429196469875695,
+    "rule": "SIGNAL_SURVIVES if raw lift >= 80% of OLS lift AND Check-B lift >= 5 pts; PARTIAL if >= 30% and Check-B lift > 0; else ARTIFACT"
+  },
+  "lorenz_provenance_audit": {
+    "question": "Does the snapshot record whether 'Lattice thermal conductivity' is directly measured or Wiedemann-Franz subtracted?",
+    "columns_inspected": {
+      "curves": [
+        "SID",
+        "sample_id",
+        "figure_id",
+        "figure_name",
+        "composition",
+        "prop_x",
+        "prop_y",
+        "unit_x",
+        "unit_y",
+        "x",
+        "y",
+        "comments",
+        "project_names",
+        "DOI"
+      ],
+      "samples": [
+        "SID",
+        "sample_id",
+        "sample_name",
+        "composition_details",
+        "sample_info"
+      ]
+    },
+    "n_curves_audited": 3380,
+    "n_sids": 775,
+    "keyword_hits": {
+      "lorenz": {
+        "n_rows": 0,
+        "by_field": {},
+        "examples": []
+      },
+      "wiedemann": {
+        "n_rows": 20,
+        "by_field": {
+          "sample_info(leaf)": 20
+        },
+        "examples": []
+      },
+      "franz": {
+        "n_rows": 20,
+        "by_field": {
+          "sample_info(leaf)": 20
+        },
+        "examples": []
+      },
+      "kappa_e_electronic": {
+        "n_rows": 0,
+        "by_field": {},
+        "examples": []
+      },
+      "subtracted": {
+        "n_rows": 0,
+        "by_field": {},
+        "examples": []
+      },
+      "estimated": {
+        "n_rows": 76,
+        "by_field": {
+          "sample_info(leaf)": 76
+        },
+        "examples": []
+      },
+      "lorenz_number_value": {
+        "n_rows": 0,
+        "by_field": {},
+        "examples": []
+      }
+    },
+    "lorenz_numeric_mentions": 0,
+    "sample_info_top_keys": {
+      "DataType": 37537,
+      "Form": 37462,
+      "MaterialFamily": 37315,
+      "FabricationProcess": 37087,
+      "ElectricalMeasurement": 36372,
+      "ThermalMeasurement": 36111,
+      "Purity": 36068,
+      "RelativeDensity": 35894,
+      "GrainSize": 35809,
+      "Other": 26551,
+      "Differential thermal analyzer": 26423,
+      "laser flash and different thermal analyzer": 26423,
+      "DifferentialThermalAnalyzer": 26422,
+      "LaserFlash": 26422,
+      "FabricationProcess 2": 18308,
+      "FabricationProcess 3": 17971,
+      "Measurement axis": 1989,
+      "Composition conversion": 1989,
+      "Anode active material": 364,
+      "Cathode conductive agent": 364,
+      "Cathode active material": 364,
+      "Solvent 1": 364,
+      "Solute 1": 364,
+      "Cathode areal density (cathode loading)": 363,
+      "Anode binder 1": 358
+    },
+    "sample_info_keyword_paths": {
+      "wiedemann": {
+        "ThermalMeasurement.comment: NETZSCH LFA 457; disk specimens 10 mm dia. \u00d7 ~1 mm thick; \u03ba = Cp-\u03bb-\u03c1; \u03bae via Wiedemann-Franz (L = (1.5 + e^(\u2212|": 6,
+        "ThermalMeasurement.comment: LFA 457 (NETZSCH, Germany); disk-shaped specimen, 10 mm dia. \u00d7 ~1 mm thick; \u03ba calculated as \u03ba = Cp\u03bb\u03c1 (\u03bb = ther": 5,
+        "ThermalMeasurement.comment: LFA-1000 (Linseis), Ar atmosphere; Cp via Dulong-Petit law (estimated, not measured); \u03c1 via Archimedes; \u03ba=D\u03c1Cp": 5,
+        "ThermalMeasurement.comment: Netzsch LFA-427, laser flash + IR detector; specimen 10\u00d710\u00d72 mm\u00b3; \u03bae via Wiedemann\u2013Franz law": 4
+      },
+      "franz": {
+        "ThermalMeasurement.comment: NETZSCH LFA 457; disk specimens 10 mm dia. \u00d7 ~1 mm thick; \u03ba = Cp-\u03bb-\u03c1; \u03bae via Wiedemann-Franz (L = (1.5 + e^(\u2212|": 6,
+        "ThermalMeasurement.comment: LFA 457 (NETZSCH, Germany); disk-shaped specimen, 10 mm dia. \u00d7 ~1 mm thick; \u03ba calculated as \u03ba = Cp\u03bb\u03c1 (\u03bb = ther": 5,
+        "ThermalMeasurement.comment: LFA-1000 (Linseis), Ar atmosphere; Cp via Dulong-Petit law (estimated, not measured); \u03c1 via Archimedes; \u03ba=D\u03c1Cp": 5,
+        "ThermalMeasurement.comment: Netzsch LFA-427, laser flash + IR detector; specimen 10\u00d710\u00d72 mm\u00b3; \u03bae via Wiedemann\u2013Franz law": 4
+      },
+      "estimated": {
+        "ThermalMeasurement.comment: Cp was the specific heat capacity estimated with Dulong Petit Law. laser flash diffusivity method with a Netzs": 11,
+        "ThermalMeasurement.comment: The total thermal conductivities were calculated using the equation ktot c lCpd, where l, Cp, and d are the th": 8,
+        "ThermalMeasurement.comment: Thermal diffusivity (D) measured via laser test system (CLA, Cryoall), 300\u2013800 K; \u03ba = D-Cp-d, with Cp estimate": 8,
+        "ThermalMeasurement.comment: LFA467-HT (Netzsch) laser-flash diffusivity; \u03ba = D\u03c1Cp with Cp estimated via Dulong\u2013Petit law": 8,
+        "Thermal Measurement.comment: \u03ba = CpD\u03c1. D via LFA-457 (NETZSCH) \u2192 guide's \"Netzsch LFA series \u2192 LaserFlash.\" Flag: Cp estimated via Dulong\u2013P": 5,
+        "ThermalMeasurement.comment: \u03ba = CpD\u03c1. D via LFA-457 (NETZSCH) \u2192 guide's \"Netzsch LFA series \u2192 LaserFlash.\" Flag: Cp estimated via Dulong\u2013P": 5
+      }
+    },
+    "datatype_flag": {
+      "Experiment": 2709,
+      "Reference": 35,
+      "(empty)": 7,
+      "Unknown": 1
+    },
+    "thermal_measurement_flag": {
+      "(empty)": 695,
+      "LaserFlash": 495,
+      "LaserFlash+DSC": 172,
+      "LaserFlash+3R": 32,
+      "Other": 16,
+      "LampFlash": 12,
+      "PPMS-TTO": 3,
+      "LampFlash+DSC": 1
+    },
+    "companion_properties_for_same_papers": {
+      "Thermal conductivity (total)": 4571,
+      "Electronic thermal conductivity": 347,
+      "Electronic contribution": 0,
+      "Lorenz number": 0,
+      "Lorenz values": 0,
+      "Lattice contribution": 25,
+      "Lattice+bipolar thermal conductivity": 0
+    },
+    "papers_reporting_lorenz_or_electronic": 347,
+    "fields_with_no_explicit_provenance_flag": true,
+    "interpretation": "Starrydata2 stores NO explicit flag distinguishing a directly measured lattice thermal conductivity from a Wiedemann-Franz subtraction. The snapshot only carries the property label, units, free-text comments and the per-sample sample_info JSON (method/free-text metadata). A paper that reports 'Lattice thermal conductivity' may therefore have obtained it by subtraction, and the provenance is only recoverable by reading the source publication. This is a data-provenance limitation of the target itself, not of the pipeline."
+  }
+}

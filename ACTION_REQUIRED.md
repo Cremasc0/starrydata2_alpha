@@ -4,7 +4,7 @@
 **STATUS BADGE: `GREEN_LIGHT_FOR_HOLDOUT`** — *closed 2026-12-11 00:44:22: the holdout was unsealed once, scoring symbolic +9.5 % vs LightGBM +23.1 %. The result and its diagnosis are in [`POSTMORTEM.md`](POSTMORTEM.md).*
 *Track B now clears the 15 % bar decisively (+21.0 % out-of-group MAE gain, 5/5 folds) and comes within 6.5 % of a boosted tree with a 10-operator closed form. The holdout is worth unsealing.*
 
-Project root: `C:\Users\jenso\Documents\deepseek-harness\starrydata2_alpha`
+Project root: the repository root (all commands below assume `cd starrydata2_alpha`).
 Phase 0/1 were **not** re-run: the audited `data/dev_starrydata_alpha.parquet` (2,209 rows, 80 families) and the frozen `data/splits.json` were reused as-is.
 
 > **Seal status.** `data/locked_holdout.parquet` (394 rows, families Sn-Te / Pb-Te / Bi-Cu-O-Se) was not read, inspected or scored in this round. No model in this report has ever seen it.
@@ -115,7 +115,7 @@ Same qualitative story without the anchor: α falls with melting temperature `T�
 Unsealed **once** on 2026-12-11 00:44:22 — the experiment is now closed and frozen.
 
 ```powershell
-cd C:\Users\jenso\Documents\deepseek-harness\starrydata2_alpha
+cd starrydata2_alpha
 .\.venv\Scripts\python.exe scripts\unseal_holdout.py   # already run, do not repeat
 ```
 

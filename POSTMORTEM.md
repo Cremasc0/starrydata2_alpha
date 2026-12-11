@@ -131,7 +131,7 @@ and not a lucky dev split (the dev folds were grouped by family too).
 ## 7. Reproduce this audit
 
 ```powershell
-cd C:\Users\jenso\Documents\deepseek-harness\starrydata2_alpha
+cd starrydata2_alpha
 .\.venv\Scripts\python.exe scripts\make_figures.py      # stats + 3 figures, ~9 s
 .\.venv\Scripts\python.exe scripts\_check_report.py     # report/artefact consistency
 ```
@@ -140,3 +140,61 @@ Artefacts: `results/holdout_report.json` (frozen scores) ·
 `results/postmortem_stats.json` (every number above) ·
 `results/holdout_predictions.npz` (per-row actual / symbolic / Ridge / LightGBM /
 family / fallback flag) · `figures/02_holdout_parity.png` (the collapse, visually).
+
+---
+
+# Post-Audit Sensitivity & Decoupling Checks
+
+Added after an external code review. **These are post-audit diagnostics, not a fresh
+blind holdout.** The archived holdout was only *scored post hoc* with already-frozen
+models; no split, feature, formula or selection was changed. Full tables and the raw
+numbers are in [`README.md`](README.md#post-audit-remediation--sensitivity-checks),
+`results/post_audit_raw_300k.json` and `results/post_audit_multiseed.json`.
+
+## A. Does §5's diagnosis survive replacing the OLS-derived anchor with a measured one?
+
+The dev-fit feature `κ_L(300 K)` was an OLS evaluation at T = 300 K, i.e. algebraically
+coupled to `α = −slope`. A directly measured anchor (nearest point inside
+`[290, 315] K`, unfitted) covers 70.4 % of dev and 74.4 % of the holdout and agrees with
+the OLS value at r = 0.985 (median |Δκ| = 2.5 %), so the two are near-interchangeable
+numerically.
+
+| Setting | n | Track A gain | Track B gain | Lift |
+|---|---|---|---|---|
+| Check A, OLS anchor | 1,554 | +15.00 % | +21.66 % | +6.66 pts |
+| Check A, **raw anchor** | 1,554 | +15.00 % | **+20.06 %** | **+5.05 pts** |
+| Check B, **zero-overlap** (raw 290–315 K → α refit on 350–700 K) | 1,444 | +13.16 % | **+19.59 %** | **+6.43 pts** |
+
+**Verdict `PARTIAL_COUPLING_INFLATION`**: 75.9 % of the OLS lift survives the raw anchor on
+Check A (just under the 80 % `SIGNAL_SURVIVES` bar), so ~0.0045 MAE of the published
+Track B advantage is fit-sharing. Under the strict zero-overlap Check B the lift is 96.5 %
+of the OLS value, so the decoupled signal is real.
+
+Crucially for §5's story, **the symbolic collapse is not an artefact of the coupled
+anchor**: on the 293 holdout rows that have a raw measurement, the frozen formula scores
+MAE 0.2462 (raw anchor) vs 0.2467 (archived OLS anchor) — Δ = −0.0005, i.e. the raw anchor
+is marginally *better*. The Sn-Te level error (+0.178) and the 45 % variance compression
+are therefore properties of the law itself, not of the 300 K definition. LightGBM, by
+contrast, loses 0.0142 MAE on those rows, split by a same-rows control into 0.0093 (anchor
+definition) and 0.0049 (smaller training set) — it was leaning harder on the OLS value.
+
+## B. Is the discovered structure stable across seeds?
+
+Three seeds on the decoupled Track B-Raw dev set (600 iterations, 20 populations × 36,
+`maxsize=12`, 300 s cap): dev OOF MAE **0.2362 / 0.2362 / 0.2281** (mean 0.2335 ± 0.0038,
+gains +16.2 / +16.2 / +19.1 %), with three *different* algebraic forms but the same
+variable set (`Tm_kK`, `gamma_M`, `log10_k300` in all three) and the same signs.
+
+Consequence for this post-mortem: §5 attributes the holdout drop to the *exponential
+form's* saturation. The multi-seed result refines that — the *performance* is stable to
+~2 % MAE across seeds, but the *specific equation* is not reproducible. The holdout result
+therefore belongs to the family of laws built on {Tm, γ, κ(300 K)}, not to the single
+expression quoted in §4 of `ACTION_REQUIRED.md`.
+
+## C. What the post-audit pass does **not** change
+
+* The archived holdout numbers (+9.5 % symbolic / +23.1 % LightGBM, MAE 0.2553 / 0.2169)
+  are unchanged and remain the only blind measurement in this repository.
+* The per-family diagnosis (Sn-Te drives the loss, R² −0.221 there) stands.
+* The variance-compression finding (45 % vs 48 %) stands, and is now shown to be
+  independent of the anchor definition.

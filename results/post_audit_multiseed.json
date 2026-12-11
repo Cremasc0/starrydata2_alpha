@@ -1,0 +1,252 @@
+{
+  "task": "3-seed PySR stability on decoupled Track B-Raw dev data",
+  "params": {
+    "binary_operators": [
+      "+",
+      "-",
+      "*",
+      "/"
+    ],
+    "unary_operators": [
+      "sqrt",
+      "square",
+      "log",
+      "exp"
+    ],
+    "maxsize": 12,
+    "niterations": 600,
+    "populations": 20,
+    "population_size": 36,
+    "parsimony": 0.002,
+    "parallelism": "multithreading",
+    "procs": 0,
+    "timeout_in_seconds": 300,
+    "model_selection": "best",
+    "progress": false,
+    "temp_equation_file": false,
+    "delete_tempfiles": true
+  },
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "dataset": {
+    "n_rows": 1554,
+    "features": [
+      "Tm_kK",
+      "M_100",
+      "dr_10",
+      "dchi",
+      "VEC",
+      "p_frac",
+      "gamma_M",
+      "S_mix",
+      "log10_k300"
+    ],
+    "target": "alpha (original 300-700 K OLS)",
+    "anchor": "raw measured kappa_L nearest 300 K in [290,315] K",
+    "train_mean_MAE": 0.281871884895573
+  },
+  "runs": [
+    {
+      "seed": 42,
+      "runtime_s": 51.4,
+      "n_pareto": 9,
+      "n_candidates_le12": 8,
+      "formula": "0.0283144115092555*(x8 - (x0**2 + x6) + 6.1858463)**2",
+      "pysr_complexity": 11,
+      "n_free_constants": 4,
+      "features_used": [
+        "Tm_kK",
+        "gamma_M",
+        "log10_k300"
+      ],
+      "discovery_loss_in_sample": 0.087484546,
+      "oof": {
+        "MAE": 0.23620460425086762,
+        "RMSE": 0.2991319692287577,
+        "R2": 0.24010061620069245,
+        "n": 1554,
+        "coverage": 1.0,
+        "gain_pct_vs_train_mean": 16.201431604866894
+      },
+      "per_fold_MAE": [
+        0.2182,
+        0.1901,
+        0.282,
+        0.2589,
+        0.2274
+      ],
+      "thetas_per_fold": [
+        [
+          0.03232229221415524,
+          5.8991836796958,
+          -1.442429769147185,
+          -0.9408918271830587
+        ],
+        [
+          0.031402872047454324,
+          6.006993136305538,
+          -1.5259912111905807,
+          -0.9588370044072744
+        ],
+        [
+          0.021857162326283576,
+          7.090282434356184,
+          -1.5379952357986206,
+          -1.0683213812971466
+        ],
+        [
+          0.033020938932654405,
+          5.673973545107447,
+          -1.0132730145982936,
+          -0.9176888406088255
+        ],
+        [
+          0.026579022090555533,
+          6.396774648736642,
+          -1.410848207176753,
+          -0.9293930739107032
+        ]
+      ]
+    },
+    {
+      "seed": 43,
+      "runtime_s": 15.8,
+      "n_pareto": 10,
+      "n_candidates_le12": 9,
+      "formula": "(2.4197237 - x0)/(x6 + exp(x8*(-1.2417828)) - 1*(-0.9256309))",
+      "pysr_complexity": 12,
+      "n_free_constants": 4,
+      "features_used": [
+        "Tm_kK",
+        "gamma_M",
+        "log10_k300"
+      ],
+      "discovery_loss_in_sample": 0.08543353,
+      "oof": {
+        "MAE": 0.23622016923031847,
+        "RMSE": 0.29719968709197586,
+        "R2": 0.24988624721528752,
+        "n": 1554,
+        "coverage": 1.0,
+        "gain_pct_vs_train_mean": 16.195909599911836
+      },
+      "per_fold_MAE": [
+        0.2301,
+        0.1862,
+        0.2728,
+        0.2545,
+        0.2352
+      ],
+      "thetas_per_fold": [
+        [
+          1.3185965675810507,
+          -2.2831205036180076,
+          2.89062561468944,
+          -1.2319632395057953
+        ],
+        [
+          1.2529435468742294,
+          -1.8391541257404571,
+          2.853134206678439,
+          -1.2122447392055866
+        ],
+        [
+          1.7851076543301378,
+          -2.458583157963567,
+          3.3482956879095394,
+          -1.3691813217519966
+        ],
+        [
+          1.8994991299921802,
+          -1.9297815989230074,
+          3.6062285609525957,
+          -1.505692100747003
+        ],
+        [
+          1.583689698341416,
+          -2.274841487775041,
+          3.151267383143209,
+          -1.2808013566682654
+        ]
+      ]
+    },
+    {
+      "seed": 44,
+      "runtime_s": 18.5,
+      "n_pareto": 10,
+      "n_candidates_le12": 9,
+      "formula": "sqrt(exp(x1*x8)/(x0**4 + exp(x6)))",
+      "pysr_complexity": 12,
+      "n_free_constants": 0,
+      "features_used": [
+        "Tm_kK",
+        "M_100",
+        "gamma_M",
+        "log10_k300"
+      ],
+      "discovery_loss_in_sample": 0.08616816,
+      "oof": {
+        "MAE": 0.22805532008121826,
+        "RMSE": 0.2935441331387675,
+        "R2": 0.2682255498652557,
+        "n": 1554,
+        "coverage": 1.0,
+        "gain_pct_vs_train_mean": 19.09256215258664
+      },
+      "per_fold_MAE": [
+        0.2076,
+        0.1899,
+        0.2708,
+        0.2462,
+        0.2212
+      ],
+      "thetas_per_fold": [
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    }
+  ],
+  "summary": {
+    "n_seeds_completed": 3,
+    "MAE_values": [
+      0.2362,
+      0.2362,
+      0.2281
+    ],
+    "MAE_mean": 0.2334933645208014,
+    "MAE_std": 0.003845283349967641,
+    "MAE_range": [
+      0.22805532008121826,
+      0.23622016923031847
+    ],
+    "gain_pct_values": [
+      16.2,
+      16.2,
+      19.09
+    ],
+    "gain_pct_range": [
+      16.195909599911836,
+      19.09256215258664
+    ],
+    "variables_in_all_seeds": [
+      "Tm_kK",
+      "gamma_M",
+      "log10_k300"
+    ],
+    "variables_in_any_seed": [
+      "M_100",
+      "Tm_kK",
+      "gamma_M",
+      "log10_k300"
+    ],
+    "structural_agreement": "different algebraic structures across seeds",
+    "note": "Multithreaded PySR search is stochastic across seeds/machines; constant refitting, holdout scoring and figure replay are deterministic. These formulas are dev-only and have never been evaluated on the archived holdout."
+  },
+  "holdout_status": "NOT EVALUATED - archived holdout is spent"
+}
